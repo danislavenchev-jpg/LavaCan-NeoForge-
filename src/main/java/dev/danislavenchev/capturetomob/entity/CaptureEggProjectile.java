@@ -4,6 +4,7 @@ import dev.danislavenchev.capturetomob.registry.ModEntities;
 import dev.danislavenchev.capturetomob.registry.ModItems;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +35,15 @@ public final class CaptureEggProjectile extends ThrowableItemProjectile {
     @Override
     protected Item getDefaultItem() {
         return ModItems.CAPTURE_EGG.get();
+    }
+
+    /**
+     * Capture eggs must reach their target. In particular, Breezes deflect ordinary
+     * projectiles, which would otherwise prevent the capture hit from ever occurring.
+     */
+    @Override
+    public boolean deflect(ProjectileDeflection deflection, Entity deflector, Entity owner, boolean deflectedByPlayer) {
+        return false;
     }
 
     @Override
@@ -95,6 +106,11 @@ public final class CaptureEggProjectile extends ThrowableItemProjectile {
 
         CompoundTag entityData = new CompoundTag();
         target.saveWithoutId(entityData);
+
+        // The 1.21.1 minecraft:entity_data component requires the entity registry id.
+        // saveWithoutId intentionally omits it, so add it before encoding the item stack.
+        entityData.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString());
+
         entityData.remove("Pos");
         entityData.remove("Motion");
         entityData.remove("Rotation");
