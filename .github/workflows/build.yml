@@ -30,6 +30,10 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
+      - name: Restore PNG texture
+        run: |
+          base64 --decode src/main/resources/assets/capturetomob/textures/item/capture_egg_item.png.base64 > src/main/resources/assets/capturetomob/textures/item/capture_egg_item.png
+
       - name: Build mod
         run: gradle --no-daemon clean build
 
