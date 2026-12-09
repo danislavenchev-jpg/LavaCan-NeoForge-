@@ -57,10 +57,7 @@ modId="moretoolsenderitecompat"
 version="1.0.0"
 displayName="More Tools Enderite Compatibility"
 authors="OpenAI"
-description='''
-Adds Enderite-tier Hammer, Excavator, Saw and Vein Hammer to More Tools.
-Requires More Tools 1.7.4 NeoForge and Enderite Mod 1.6.3.
-'''
+description="Adds Enderite-tier Hammer, Excavator, Saw and Vein Hammer to More Tools."
 
 [[dependencies.moretoolsenderitecompat]]
 modId="neoforge"
