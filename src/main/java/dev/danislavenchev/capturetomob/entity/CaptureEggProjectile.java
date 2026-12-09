@@ -12,6 +12,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 
 public final class CaptureEggProjectile extends ThrowableItemProjectile {
     public CaptureEggProjectile(EntityType<? extends CaptureEggProjectile> type, Level level) {
@@ -38,12 +40,17 @@ public final class CaptureEggProjectile extends ThrowableItemProjectile {
     }
 
     /**
-     * Capture eggs must reach their target. In particular, Breezes deflect ordinary
-     * projectiles, which would otherwise prevent the capture hit from ever occurring.
+     * Breezes deflect incoming projectiles. For this capture projectile only,
+     * bypass the Breeze's deflection result so the normal entity-hit callback
+     * can run and perform the capture.
      */
     @Override
-    public boolean deflect(ProjectileDeflection deflection, Entity deflector, Entity owner, boolean deflectedByPlayer) {
-        return false;
+    protected ProjectileDeflection hitTargetOrDeflectSelf(HitResult hitResult) {
+        if (hitResult instanceof EntityHitResult entityHit
+                && entityHit.getEntity() instanceof Breeze) {
+            return ProjectileDeflection.NONE;
+        }
+        return super.hitTargetOrDeflectSelf(hitResult);
     }
 
     @Override
@@ -108,7 +115,6 @@ public final class CaptureEggProjectile extends ThrowableItemProjectile {
         target.saveWithoutId(entityData);
 
         // The 1.21.1 minecraft:entity_data component requires the entity registry id.
-        // saveWithoutId intentionally omits it, so add it before encoding the item stack.
         entityData.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString());
 
         entityData.remove("Pos");
