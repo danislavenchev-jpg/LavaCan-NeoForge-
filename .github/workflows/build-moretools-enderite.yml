@@ -1,0 +1,42 @@
+name: Build MoreTools Enderite Compatibility
+
+on:
+  push:
+    branches:
+      - moretools-enderite-compat
+    paths:
+      - "tools/create_moretools_enderite_addon.py"
+      - ".github/workflows/build-moretools-enderite.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Generate project
+        run: python tools/create_moretools_enderite_addon.py
+
+      - name: Build addon
+        working-directory: moretools-enderite-addon
+        run: gradle build --no-daemon
+
+      - name: Upload addon JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoreTools-Enderite-Compat-1.21.1
+          path: moretools-enderite-addon/build/libs/*.jar
+          if-no-files-found: error
