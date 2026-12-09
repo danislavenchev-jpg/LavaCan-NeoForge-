@@ -41,13 +41,15 @@ public final class CaptureEggProjectile extends ThrowableItemProjectile {
 
     /**
      * Breezes deflect incoming projectiles. For this capture projectile only,
-     * bypass the Breeze's deflection result so the normal entity-hit callback
-     * can run and perform the capture.
+     * process the hit normally instead of applying the Breeze's deflection.
+     * Calling onHit here is important: skipping the parent method also skips
+     * its normal hit callback.
      */
     @Override
     protected ProjectileDeflection hitTargetOrDeflectSelf(HitResult hitResult) {
         if (hitResult instanceof EntityHitResult entityHit
                 && entityHit.getEntity() instanceof Breeze) {
+            this.onHit(hitResult);
             return ProjectileDeflection.NONE;
         }
         return super.hitTargetOrDeflectSelf(hitResult);
