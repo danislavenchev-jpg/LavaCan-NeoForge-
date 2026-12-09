@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "minecraft:egg"
+  },
+  "result": {
+    "id": "capturetomob:capture_egg_item"
+  },
+  "cookingtime": 200
+}
